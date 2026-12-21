@@ -24,7 +24,6 @@ int main(int argc, char* argv[]){
 
     while(1){
         i = read(0, buf, 10);
-
 		if(i == 0){
 			break;
 		}else if(i < 0){
