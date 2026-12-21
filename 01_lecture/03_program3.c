@@ -1,0 +1,28 @@
+/* 標準入力から読み込んだ内容を標準出力に出力するプログラム */
+#include <sys/types.h>
+#include <sys/stat.h>
+#include <fcntl.h>
+#include <unistd.h>
+#include <stdio.h>
+
+int main(int argc, char* argv[]){
+    int i = 10;
+    int j;
+    char buf[10];
+
+    while(i == 10){
+        i = read(0, buf, 10);
+        if(i < 0){
+            printf("read failed\n");
+            return 1;
+        }
+
+        j = write(1, buf, i);
+        if(j < 0){
+            printf("write failed\n");
+            return 1;
+        }
+    }
+
+    return 0;
+}

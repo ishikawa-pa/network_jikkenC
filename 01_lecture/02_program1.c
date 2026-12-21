@@ -12,7 +12,7 @@ int main(int argc, char* argv[]){
 
     i = read(0, buf, 10);
 
-    fd = open(argv[1], O_WRONLY|O_CREAT|O_TRUNC, S_IRUSR|S_IWUSR|S_IRGRP);
+    fd = open(argv[1], O_WRONLY|O_CREAT|O_TRUNC, S_IRUSR);
     write(fd, buf, i);
     close(fd);
 
