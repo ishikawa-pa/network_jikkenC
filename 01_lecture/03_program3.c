@@ -6,20 +6,21 @@
 #include <stdio.h>
 
 int main(int argc, char* argv[]){
-    int i = 10;
-    int j;
+    int i, j;
     char buf[10];
 
-    while(i == 10){
+    while(1){
         i = read(0, buf, 10);
-        if(i < 0){
-            printf("read failed\n");
+		if(i == 0){
+			break;
+		}else if(i < 0){
+            fprintf(stderr, "read failed\n");
             return 1;
         }
 
         j = write(1, buf, i);
         if(j < 0){
-            printf("write failed\n");
+            fprintf(stderr, "write failed\n");
             return 1;
         }
     }
