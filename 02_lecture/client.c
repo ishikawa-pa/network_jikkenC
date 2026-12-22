@@ -3,7 +3,7 @@
 #include <netdb.h>
 #include <stdio.h>
 #include <string.h>
-#include <errno.h>
+#include <unistd.h>
 
 int exit_with_error();
 
@@ -12,7 +12,8 @@ int main(int argc, char* argv[]){
     int s, sfd;
     int i, j, k;
     char buf[100];
-    char msg[] = "GET /index.html\r\n";
+    char msg[] = "GET /index.html HTTP/1.1\r\n"
+		"HOST: www.okayama-u.ac.jp\r\n";
 
 	if(argc < 3){
 		fprintf(stderr, "Usage: %s <host_name> <port_number>\n", argv[0]);
@@ -31,13 +32,13 @@ int main(int argc, char* argv[]){
 
     sfd = socket(res->ai_family, res->ai_socktype, res->ai_protocol);
     if(sfd == -1){
-        perror("socket error ");
+        perror("socket error");
         freeaddrinfo(res);
         return 1;
     }
 
     if(connect(sfd, res->ai_addr, res->ai_addrlen) == -1){
-        perror("connect error ");
+        perror("connect error");
         freeaddrinfo(res);
         close(sfd);
         return 1;
@@ -45,26 +46,28 @@ int main(int argc, char* argv[]){
 
     freeaddrinfo(res);
 
-    i = send(sfd, msg, sizeof(msg)-1, 0); /* int sockfd, const void *buf, size_t len, int flags */
+    i = send(sfd, msg, sizeof(msg)-1, 0);
     if(i == -1){
-        perror("send error ");
+        perror("send error");
         close(sfd);
         return 1;
     }
 
 
 	while(1){
-		j = recv(sfd, buf, sizeof(buf)-1, 0); /* int sockfd, void *buf, size_t len, int flags */
+		j = recv(sfd, buf, sizeof(buf), 0);
 		if(j == 0){
 			break;
 		}else if(j == -1){
-			perror("recv error ");
+			perror("recv error");
 			close(sfd);
 			return 1;
 		}
+		
 		k = write(1, buf, j);
 		if(k < 0){
-            fprintf(stderr, "write failed\n");
+            perror("write error");
+			close(sfd);
             return 1;
 		}
 	}
@@ -72,3 +75,4 @@ int main(int argc, char* argv[]){
     close(sfd);
     return 0;
 }
+
