@@ -10,7 +10,7 @@ int exit_with_error();
 int main(int argc, char* argv[]){
     struct addrinfo hints, *res;
     int s, sfd;
-    int i, j;
+    int i, j, k;
     char buf[100];
     char msg[] = "GET /index.html\r\n";
 
@@ -25,7 +25,7 @@ int main(int argc, char* argv[]){
 
     s = getaddrinfo(argv[1], argv[2], &hints, &res); /* gai_strerror()にsを渡すため必要 */
     if(s != 0){
-        fprintf(stderr, "getaddrinfo error: %d\n", gai_strerror(s));
+        fprintf(stderr, "getaddrinfo error: %s\n", gai_strerror(s));
         return 1;
     }
 
@@ -52,12 +52,22 @@ int main(int argc, char* argv[]){
         return 1;
     }
 
-    j = recv(sfd, buf, sizeof(buf)-1, 0); /* int sockfd, void *buf, size_t len, int flags */
-    if(j == -1){
-        perror("recv error ");
-        close(sfd);
-        return 1;
-    }
+
+	while(1){
+		j = recv(sfd, buf, sizeof(buf)-1, 0); /* int sockfd, void *buf, size_t len, int flags */
+		if(j == 0){
+			break;
+		}else if(j == -1){
+			perror("recv error ");
+			close(sfd);
+			return 1;
+		}
+		k = write(1, buf, j);
+		if(k < 0){
+            fprintf(stderr, "write failed\n");
+            return 1;
+		}
+	}
 
     close(sfd);
     return 0;
