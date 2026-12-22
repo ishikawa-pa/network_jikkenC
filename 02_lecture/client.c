@@ -10,10 +10,9 @@ int exit_with_error();
 int main(int argc, char* argv[]){
     struct addrinfo hints, *res;
     int s, sfd;
-    int err = 0;
     int i, j;
     char buf[100];
-    char *msg[] = "GET /index.html\r\n";
+    char msg[] = "GET /index.html\r\n";
 
 	if(argc < 3){
 		fprintf(stderr, "Usage: %s <host_name> <port_number>\n", argv[0]);
@@ -26,42 +25,37 @@ int main(int argc, char* argv[]){
 
     s = getaddrinfo(argv[1], argv[2], &hints, &res); /* gai_strerror()にsを渡すため必要 */
     if(s != 0){
-        fprintf(stderr, "getaddrinfo error: %s\n", gai_strerror(s));
+        fprintf(stderr, "getaddrinfo error: %d\n", gai_strerror(s));
         return 1;
     }
 
-    err = 0;
     sfd = socket(res->ai_family, res->ai_socktype, res->ai_protocol);
     if(sfd == -1){
-        err = errno;
         perror("socket error ");
         freeaddrinfo(res);
         return 1;
     }
 
-    err = 0;
     if(connect(sfd, res->ai_addr, res->ai_addrlen) == -1){
-        err = errno;
         perror("connect error ");
         freeaddrinfo(res);
+        close(sfd);
         return 1;
     }
 
     freeaddrinfo(res);
 
-    err = 0;
-    i = send(sfd, msg, , 0); /* int sockfd, const void *buf, size_t len, int flags */
+    i = send(sfd, msg, sizeof(msg)-1, 0); /* int sockfd, const void *buf, size_t len, int flags */
     if(i == -1){
-        err = errno;
         perror("send error ");
+        close(sfd);
         return 1;
     }
 
-    err = 0;
     j = recv(sfd, buf, sizeof(buf)-1, 0); /* int sockfd, void *buf, size_t len, int flags */
     if(j == -1){
-        err = errno;
         perror("recv error ");
+        close(sfd);
         return 1;
     }
 
